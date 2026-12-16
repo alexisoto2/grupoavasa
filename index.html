@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Documental Oficial — GRUPO AVASA</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>GRUPO AVASA — PANEL DOCUMENTAL</h1>
+    <span>Generador Oficial de Comunicados, Oficios y Asuntos Institucionales</span>
+  </div>
+  <span id="badge-version">v2.0 · 2026</span>
+</header>
+
+<div class="container">
+  <!-- Panel Lateral de Control -->
+  <div class="panel">
+    <h2>Configuración del Documento</h2>
+
+    <div class="form-group">
+      <label for="in-plantilla">Plantilla Institucional</label>
+      <select id="in-plantilla" onchange="cargarPlantilla()">
+        <option value="COM">Comunicado Corporativo (Dirección General)</option>
+        <option value="GOB">Oficio — Asuntos Gubernamentales</option>
+        <option value="OFI">Oficio Administrativo General</option>
+        <option value="CON">Constancia / Certificación Institucional</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div class="form-group">
+        <label for="in-clave">Clave Área (Folio)</label>
+        <input type="text" id="in-clave" value="COM" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label for="in-num">Número Consecutivo</label>
+        <input type="text" id="in-num" value="001" oninput="actualizarVista()" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="in-area">Área Emisora (Encabezado y Pie)</label>
+      <input type="text" id="in-area" value="DIRECCIÓN GENERAL" oninput="actualizarVista()" />
+    </div>
+
+    <div class="row">
+      <div class="form-group">
+        <label for="in-lugar">Ciudad y Estado</label>
+        <input type="text" id="in-lugar" value="Ciudad Juárez, Chihuahua" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label for="in-fecha">Fecha (Vacío = Sin Fecha)</label>
+        <input type="date" id="in-fecha" oninput="actualizarVista()" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="in-asunto">Asunto</label>
+      <input type="text" id="in-asunto" value="INFORMACIÓN CORPORATIVA Y DISPOSICIONES GENERALES" oninput="actualizarVista()" />
+    </div>
+
+    <div class="form-group">
+      <label for="in-destinatario">Destinatario</label>
+      <textarea id="in-destinatario" style="min-height: 56px;" oninput="actualizarVista()">A nuestros clientes, colaboradores, socios comerciales y público en general:</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="in-cuerpo">Cuerpo del Documento</label>
+      <textarea id="in-cuerpo" oninput="actualizarVista()">Por medio del presente comunicado se hacen del conocimiento público las actualizaciones operativas y lineamientos institucionales vigentes para el ejercicio 2026, reafirmando nuestros estándares de calidad y atención.</textarea>
+    </div>
+
+    <div class="row">
+      <div class="form-group">
+        <label for="in-firmante">Firmante</label>
+        <input type="text" id="in-firmante" value="ALEXIS SOTO" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label for="in-cargo">Cargo</label>
+        <input type="text" id="in-cargo" value="CEO | GRUPO AVASA" oninput="actualizarVista()" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="in-estatus">Estatus de Validación</label>
+      <select id="in-estatus" onchange="actualizarVista()">
+        <option value="DOCUMENTO OFICIAL · VALIDACIÓN ELECTRÓNICA ACTIVA">Documento Oficial (Validado)</option>
+        <option value="MUESTRA · SIN VALIDACIÓN ELECTRÓNICA">Muestra · Sin Validación Electrónica</option>
+      </select>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="generarNuevoSello()">Nuevo Sello</button>
+      <button class="btn-primary" onclick="descargarPDF()">Descargar PDF</button>
+    </div>
+
+    <!-- Historial Local -->
+    <div class="historial-box">
+      <div class="historial-header">
+        <span>Historial Local (Navegador)</span>
+        <button class="btn-link" onclick="limpiarHistorial()">Limpiar</button>
+      </div>
+      <ul id="lista-historial"></ul>
+    </div>
+  </div>
+
+  <!-- Vista Previa Hoja Tamaño Carta -->
+  <div class="preview-wrapper">
+    <div id="documento-pdf">
+      <div>
+        <div class="doc-top-bar">
+          <div class="logo-block">
+            <div class="main-brand">GRUPO AVASA</div>
+            <div class="sub-area" id="out-area-top">DIRECCIÓN GENERAL</div>
+          </div>
+          <div class="meta-block">
+            <div id="out-lugar-fecha">Ciudad Juárez, Chihuahua, a ____ de ______________ de 20____</div>
+            <div class="folio-box">FOLIO: <span id="out-folio">AVASA/COM/001/2026</span></div>
+          </div>
+        </div>
+
+        <div class="doc-banner" id="out-titulo-doc">COMUNICADO CORPORATIVO</div>
+
+        <div class="asunto-row">
+          <strong>ASUNTO:</strong> <span id="out-asunto">INFORMACIÓN CORPORATIVA Y DISPOSICIONES GENERALES</span>
+        </div>
+
+        <div class="destinatario-block" id="out-destinatario"></div>
+        <div class="intro-line" id="out-intro"><strong>GRUPO AVASA</strong> informa a través del presente comunicado lo siguiente:</div>
+        <div class="cuerpo-texto" id="out-cuerpo"></div>
+        <div class="cierre-institucional" id="out-cierre">
+          Agradecemos su atención y reiteramos nuestro compromiso con la comunicación clara, la responsabilidad institucional y el desarrollo de nuestras actividades.<br><br>
+          Para cualquier información adicional, ponemos a su disposición nuestros canales institucionales.
+        </div>
+      </div>
+
+      <div>
+        <div class="firma-section">
+          <div class="atentamente">A T E N T A M E N T E</div>
+          <div class="linea-firma"></div>
+          <div class="firmante-nombre" id="out-firmante">ALEXIS SOTO</div>
+          <div class="firmante-cargo" id="out-cargo">CEO | GRUPO AVASA</div>
+        </div>
+
+        <div class="footer-avasa">
+          <div class="sello-box">
+            <div class="sello-header">GRUPO AVASA · SELLO DIGITAL</div>
+            <div class="sello-code" id="out-sello">AV-COM-26-K7M4P9</div>
+            <div><strong id="out-area-bottom">DIRECCIÓN GENERAL</strong></div>
+            <div class="sello-status" id="out-estatus">DOCUMENTO OFICIAL · VALIDACIÓN ELECTRÓNICA ACTIVA</div>
+          </div>
+          <div id="qrcode"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
